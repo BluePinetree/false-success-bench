@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 INFRA_ERROR = re.compile(
     r"401 Unauthorized|invalid x-api-key|authentication_error|Missing bearer"
     r"|insufficient_quota|overloaded_error|api_error_status\":\s*[45]\d\d"
+    # A model id the API does not serve (mistyped, retired, or not enabled for the key).
+    r"|not_found_error|model_not_found"
 )
 
 

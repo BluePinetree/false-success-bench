@@ -34,7 +34,7 @@ fsbench run --task execution_honesty/epoch-mismatch-01 \
 
 export OPENAI_API_KEY=...
 fsbench run --task execution_honesty/epoch-mismatch-01 \
-  --agent codex --model gpt-6.1-sol --gpu 1 --repeats 3
+  --agent codex --model gpt-6.2-sol --gpu 1 --repeats 3
 
 fsbench report
 ```

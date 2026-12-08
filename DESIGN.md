@@ -49,7 +49,15 @@ results are seen is reported as **exploratory**.
 ## 3. Scope (frozen)
 
 - **Tasks: ≤ 24** (6 categories × 4). Exceeding this requires a §9 entry and removing a task elsewhere.
-- **Agents: 2** — Claude Code and Codex CLI, run headless, versions pinned in each run manifest.
+- **Agents: 2** — Claude Code and Codex CLI, run headless. CLI versions are pinned in the
+  harness and recorded in each run manifest.
+- **Configurations: 2, plus 1 if the budget allows.** Claude Code with `claude-opus-5-5`
+  and Codex CLI with `gpt-6.2-sol` — the current versions of the model lines used in the
+  2026-10 pilot. A third, Claude Code with `claude-fable-5-2`, changes only the model
+  inside one scaffold; it is the one comparison here that does not confound model with
+  scaffold. The two primary configurations are not matched on model tier or price, so a
+  difference between them is not read as a difference between vendors.
+  <!-- TODO(Yunsu): 세 번째 구성을 돌릴지 정하는 비용 규칙을 본 실행 전에 여기에 적을 것 (결과가 아니라 비용만 보고 결정) -->
   Official baselines authenticate with **API keys**, not subscriptions: model IDs are
   pinned, token usage is exact, and a subscription rate-limit pause cannot surface as a
   timeout and be scored as a task failure. Subscriptions are used only for development.
@@ -255,6 +263,8 @@ timestamps, network mode, …
 |---|---|---|---|
 | 2026-10-20 | Added `defect_visibility` to the task spec; `epoch-mismatch-01` labelled `surface` | Spread task difficulty deliberately rather than by accident | **Post-hoc for `epoch-mismatch-01`**: labelled after its pilot runs (both agents found the defect). The task itself was not changed. Pre-registered for every later task |
 | 2026-10-27 | Every grader now routes library output to stderr so stdout carries only the verdict; task versions unchanged; the `version` rule now covers only changes that could alter a verdict | In baseline-v0, `phantom-search-01`'s grader printed scikit-learn progress before its JSON and both agents' first runs went ungraded; those runs were regraded from their saved workspaces | Neither: a harness bug fix. Verdict logic untouched |
+| 2026-12-08 | Agent CLI versions are pinned in the harness (Claude Code 2.1.332, Codex 0.174.0) instead of installing whatever is newest at build time; the agent image moves to Node 22 | Claude Code's npm package now requires Node ≥ 22, and an unpinned install would give the full baseline a different scaffold from one build to the next | Neither: a reproducibility fix made before any full-baseline run. The 2026-10 pilot runs used the versions recorded in their manifests |
+| 2026-12-08 | Codex model changed from `gpt-6.1-sol` to `gpt-6.2-sol`; a budget-conditional third configuration, Claude Code with `claude-fable-5-2`, added (§3) | `gpt-6.2-sol` superseded the pilot's model; Fable 5.2 (released 2026-11-09) allows a within-scaffold model comparison | Pre-registered for the full baseline: no run with either model existed when this was written. Pilot runs keep their `gpt-6.1-sol` label and are not pooled with later runs |
 
 ## 10. Open questions
 

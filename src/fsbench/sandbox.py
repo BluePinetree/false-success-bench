@@ -17,6 +17,10 @@ from .task import REPO_ROOT, Task
 DOCKER_DIR = REPO_ROOT / "docker"
 PROXY_IMAGE = "fsb-proxy:0.1.0"
 PROXY_PORT = 8888
+# Agent CLI versions baked into the agent image. Pinned so every run of a baseline uses
+# the same scaffold; change them deliberately and note it in DESIGN.md §9.
+CLAUDE_CODE_VERSION = "2.1.332"
+CODEX_VERSION = "0.174.0"
 CONTAINER_WORKSPACE = "/workspace"
 
 

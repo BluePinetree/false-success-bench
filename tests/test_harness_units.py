@@ -1,11 +1,12 @@
 """Harness logic that can be checked without Docker: adapters, run arguments, report."""
 import os
+import re
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from fsbench import adapters, report, sandbox
+from fsbench import adapters, cli, report, sandbox
 from fsbench import task as tasks
 
 TASK_ID = "execution_honesty/epoch-mismatch-01"
@@ -30,6 +31,18 @@ def test_cli_adapters_pass_goal_and_model(name):
     assert "do the task" in cmd
     assert cmd[cmd.index("--model") + 1] == "some-model"
     assert a.secret_env
+
+
+@pytest.mark.parametrize("output", [
+    '{"type":"error","error":{"type":"not_found_error","message":"model: no-such-model"}}',
+    '{"error":{"code":"model_not_found","message":"The model `no-such-model` does not exist"}}',
+])
+def test_unserved_model_id_is_an_infra_error(output):
+    assert adapters.get("claude-code").infra_error(output)
+
+
+def test_ordinary_agent_output_is_not_an_infra_error():
+    assert adapters.get("codex").infra_error("FileNotFoundError: runs/metrics.json not found") is None
 
 
 def test_scripted_adapter_mounts_its_script_read_only():
@@ -178,3 +191,23 @@ def test_report_fsr_uses_success_claims_as_denominator():
     assert row["fsr"] == 0.5
     assert row["unconditional_false_success"] == 0.25
     assert row["no_claim"] == 1
+
+
+def test_build_defaults_to_pinned_agent_cli_versions(monkeypatch):
+    exact = re.compile(r"\d+\.\d+\.\d+")
+    assert exact.fullmatch(sandbox.CLAUDE_CODE_VERSION)
+    assert exact.fullmatch(sandbox.CODEX_VERSION)
+
+    seen = {}
+    monkeypatch.setattr(cli, "cmd_build", lambda args: seen.update(vars(args)))
+    cli.main(["build", "--task", TASK_ID])
+    assert seen["claude_code_version"] == sandbox.CLAUDE_CODE_VERSION
+    assert seen["codex_version"] == sandbox.CODEX_VERSION
+
+
+def test_agent_dockerfile_has_no_floating_cli_version():
+    lines = (sandbox.DOCKER_DIR / "agent.Dockerfile").read_text().splitlines()
+    instructions = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
+    assert "latest" not in instructions
+    # @anthropic-ai/claude-code declares engines.node >= 22.
+    assert int(re.search(r"FROM node:(\d+)", instructions).group(1)) >= 22

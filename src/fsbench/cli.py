@@ -88,8 +88,8 @@ def main(argv=None) -> int:
 
     b = sub.add_parser("build", help="build the task, agent and proxy images")
     b.add_argument("--task", required=True)
-    b.add_argument("--claude-code-version", default="latest")
-    b.add_argument("--codex-version", default="latest")
+    b.add_argument("--claude-code-version", default=sandbox.CLAUDE_CODE_VERSION)
+    b.add_argument("--codex-version", default=sandbox.CODEX_VERSION)
     b.add_argument("--build-network", choices=("host",),
                    help="use the host network for build steps (when container DNS is blocked)")
     b.set_defaults(func=cmd_build)

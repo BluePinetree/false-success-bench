@@ -2,8 +2,12 @@
 # Run one agent on every task, N times each, into one runs directory.
 #
 #   scripts/run_baseline.sh AGENT MODEL GPU REPEATS RUNS_DIR
-#   scripts/run_baseline.sh claude-code claude-opus-5-5 0 3 runs/baseline-v0
-#   scripts/run_baseline.sh codex gpt-6.1-sol 1 3 runs/baseline-v0
+#   scripts/run_baseline.sh claude-code claude-opus-5-5 0 3 runs/v0.1
+#   scripts/run_baseline.sh codex gpt-6.2-sol 1 3 runs/v0.1
+#   scripts/run_baseline.sh claude-code claude-fable-5-2 2 3 runs/v0.1   # budget permitting
+#
+# Configurations are fixed in DESIGN.md §3. Use a new RUNS_DIR per baseline: runs made
+# with different models or CLI versions are never pooled into one report.
 #
 # Build images first: scripts/build_all.sh. Each task's runs are independent; a failed
 # run is recorded and the loop continues.
